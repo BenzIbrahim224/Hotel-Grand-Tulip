@@ -1,0 +1,6 @@
+{
+  "name": "Lithic HMS",
+  "description": "Interactive showcase and live C console simulator for a Hotel Management System built in C.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
