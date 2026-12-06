@@ -1,0 +1,6 @@
+username,email,phone,role,security_question,security_answer_hash,password_hash,status,loyalty_points,created_date
+admin,admin@gmail.com,+880-01700000000,Admin,Name of the hotel's flower?,309136d925e3a39d,6db116ac16175921,Active,0,2026-11-27
+manager,manager@gmail.com,+880-01700000001,Manager,Name of the hotel's flower?,309136d925e3a39d,5247dda8790611e1,Active,0,2026-11-27
+receptionist,reception@gmail.com,+880-01700000002,Receptionist,Name of the hotel's flower?,309136d925e3a39d,cb0a96fab6b3cacb,Active,0,2026-11-27
+Rafsan004,rafsan004@gmail.com,+880-01789875443,Guest,whats your fav teacher?,3545c347f48a4815,70244e052dd7d2be,Active,0,2026-11-29
+kamal,kamal@gmail.com,+880-01876548323,Receptionist,What is your pet name?,d1c6b35c648c0a12,06d08ab7edcfa798,Active,0,2026-12-05

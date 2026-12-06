@@ -34,6 +34,8 @@ interface OrchidCodeStudioProps {
   onCreateBackup: () => number;
   onRestoreBackup: () => boolean;
   onImportCsvPatch: (patch: Partial<OrchidDatabase>, imported: CsvImportEntry[]) => void;
+  onReloadAttachedCsv: () => void;
+  onLoadSampleDemo: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -71,6 +73,8 @@ export function OrchidCodeStudio({
   onCreateBackup,
   onRestoreBackup,
   onImportCsvPatch,
+  onReloadAttachedCsv,
+  onLoadSampleDemo,
   onNotify,
 }: OrchidCodeStudioProps) {
   const [tab, setTab] = useState<StudioTab>('source');
@@ -160,7 +164,7 @@ export function OrchidCodeStudio({
         URL.revokeObjectURL(url);
       }, index * 140);
     });
-    onNotify('Exporting all 8 CSV files for your C program.');
+    onNotify('Exporting all 9 CSV files for your C program.');
   };
 
   const processUploadedFiles = async (
@@ -242,7 +246,7 @@ export function OrchidCodeStudio({
         <div className="px-5 py-4">
           <p className="text-xs text-slate-500">CSV Data Tables</p>
           <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-slate-900">
-            8 files
+            {csvFiles.length} files
           </p>
           <p className="text-xs text-slate-500 tabular-nums">
             {(totalCsvBytes / 1024).toFixed(2)} KB total live
@@ -264,7 +268,7 @@ export function OrchidCodeStudio({
         {(
           [
             { id: 'source', label: 'Your hotel.c Source' },
-            { id: 'csv', label: '8 Live CSV Files & Backup' },
+            { id: 'csv', label: `${csvFiles.length} Live CSV Files & Backup` },
             { id: 'structs', label: 'Struct Memory Layouts' },
             { id: 'hash', label: 'FNV-1a Hash Tester' },
           ] as const
@@ -442,17 +446,34 @@ export function OrchidCodeStudio({
                 Atomic CSV Storage &amp; .bak Backup / Restore
               </h2>
               <p className="text-xs text-slate-600">
-                Matches <span className="font-mono">openSave()</span> / <span className="font-mono">closeSave()</span> (<span className="font-mono">*.csv.tmp → rename()</span>) and <span className="font-mono">backupRestore()</span>. Every UI or console action updates these 8 exact files live.
+                Pre-loaded directly from your attached CSV files. Matches <span className="font-mono">openSave()</span> / <span className="font-mono">closeSave()</span> (<span className="font-mono">*.csv.tmp → rename()</span>) and updates all {csvFiles.length} tables live.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onLoadSampleDemo}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-teal-800 border border-teal-200 bg-teal-50/70 rounded-lg hover:bg-teal-100/70 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Load Sample Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onReloadAttachedCsv();
+                  onNotify('Reloaded your original attached CSV files.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Reload Attached CSVs
+              </button>
               <button
                 type="button"
                 onClick={handleDownloadAllCsv}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
-                Export All 8 CSVs
+                Export All {csvFiles.length} CSVs
               </button>
               <button
                 type="button"

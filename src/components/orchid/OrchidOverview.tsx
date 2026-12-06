@@ -113,7 +113,7 @@ export function OrchidOverview({
               <span aria-hidden="true">·</span>
               <span>{profile.university}</span>
               <span aria-hidden="true">·</span>
-              <span>8 CSV tables · 15% VAT</span>
+              <span>9 CSV tables · 15% VAT</span>
             </p>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white text-balance">
               {profile.projectTitle}
@@ -501,8 +501,20 @@ export function OrchidOverview({
               {[
                 { role: 'Admin', count: '27 actions', user: 'admin / Admin@123' },
                 { role: 'Manager', count: '22 actions', user: 'manager / Manager@123' },
-                { role: 'Receptionist', count: '21 actions', user: 'receptionist / Reception@123' },
-                { role: 'Guest', count: '12 actions', user: 'rafi_rahman / Guest@123' },
+                {
+                  role: 'Receptionist',
+                  count: '21 actions',
+                  user: db.users.some((u) => u.username === 'kamal')
+                    ? 'receptionist · kamal'
+                    : 'receptionist / Reception@123',
+                },
+                {
+                  role: 'Guest',
+                  count: '12 actions',
+                  user:
+                    db.users.find((u) => u.role === UserRole.Guest)?.username ??
+                    'Self-register',
+                },
               ].map((r) => (
                 <div key={r.role} className="py-2 flex items-center justify-between gap-2">
                   <div>

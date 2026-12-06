@@ -1,0 +1,21 @@
+logged_at,username,action
+2026-11-27 19:19:41,system,Default accounts created
+2026-11-27 19:20:28,admin,Logged in
+2026-11-27 19:24:40,admin,Posted a notice
+2026-11-29 10:25:05,Rafsan004,Registered new guest account
+2026-11-29 10:25:29,Rafsan004,Logged in
+2026-11-29 10:25:44,Rafsan004,Logged out
+2026-11-29 10:28:30,receptionist,Failed login attempt
+2026-11-29 10:28:54,receptionist,Failed login attempt
+2026-11-29 10:32:42,receptionist,Failed login attempt
+2026-11-29 10:36:01,receptionist,Logged in
+2026-12-02 16:29:46,admin,Logged in
+2026-12-05 18:05:06,admin,Logged in
+2026-12-05 18:06:41,admin,Logged out
+2026-12-05 18:08:46,kamal,Submitted Receptionist registration (pending approval)
+2026-12-05 18:09:11,admin,Logged in
+2026-12-05 18:09:42,admin,Approved Receptionist registration of 'kamal'
+2026-12-05 18:10:02,admin,Viewed data file information
+2026-12-05 18:12:14,admin,Logged out
+2026-12-05 18:12:36,kamal,Logged in
+2026-12-05 18:13:18,kamal,Logged out

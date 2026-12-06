@@ -1,0 +1,10 @@
+room_number,type,price_per_night,capacity,status,guest_username
+101,Single,60.00,1,Available,NONE
+102,Single,60.00,1,Available,NONE
+103,Double,90.00,2,Available,NONE
+104,Double,90.00,2,Available,NONE
+201,Deluxe,130.00,2,Available,NONE
+202,Deluxe,130.00,3,Available,NONE
+203,Double,95.00,2,Available,NONE
+301,Suite,220.00,4,Available,NONE
+302,Suite,250.00,4,Available,NONE

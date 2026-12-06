@@ -113,6 +113,20 @@ export interface AuditLogRecord {
   action: string;
 }
 
+export interface RegistrationRecord {
+  id: string;
+  username: string;
+  email: string;
+  phone: string;
+  requestedRole: UserRole;
+  securityQuestion: string;
+  securityAnswerHash: string;
+  passwordHash: string;
+  requestDate: string; // YYYY-MM-DD
+  status: string; // Pending | Approved | Rejected
+  reviewedBy: string;
+}
+
 export interface BillSummary {
   room: number;
   services: number;
@@ -131,6 +145,7 @@ export interface OrchidDatabase {
   shifts: ShiftRecord[];
   notices: NoticeRecord[];
   auditLogs: AuditLogRecord[];
+  registrations: RegistrationRecord[];
 }
 
 export interface PresenterProfile {
@@ -152,6 +167,17 @@ export const VAT_RATE = 0.15;
 export const MAX_LOGIN_ATTEMPTS = 3;
 export const MAX_ACTIVE_BOOKINGS_PER_GUEST = 3;
 export const SOURCE_FILE_URL = '/assets/aistudio/Hotel_management_ce5c263f.c';
+
+export const BUNDLED_CSV_URLS = {
+  'users.csv': '/assets/aistudio/users_96db389f.csv',
+  'rooms.csv': '/assets/aistudio/rooms_5f5eb0c5.csv',
+  'bookings.csv': '/assets/aistudio/bookings_ce0cc09b.csv',
+  'orders.csv': '/assets/aistudio/orders_7db3e4ab.csv',
+  'shifts.csv': '/assets/aistudio/shifts_29551a4c.csv',
+  'notices.csv': '/assets/aistudio/notices_b136e180.csv',
+  'audit_log.csv': '/assets/aistudio/audit_log_95594ac5.csv',
+  'registrations.csv': '/assets/aistudio/registrations_6806b994.csv',
+} as const;
 
 export const ROOM_TYPES: OrchidRoomType[] = ['Single', 'Double', 'Deluxe', 'Suite'];
 

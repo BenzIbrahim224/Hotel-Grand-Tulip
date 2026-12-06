@@ -20,7 +20,131 @@ export const DEFAULT_PRESENTER: PresenterProfile = {
   demoDate: addDays(todayIso(), 1),
 };
 
+/**
+ * Exact synchronous mirror of the user's attached CSV database files
+ * (/assets/aistudio/*_*.csv) so first render never flashes mock data while
+ * loadBundledCsvDatabase() fetches the live CSV assets.
+ */
 export function createInitialOrchidDatabase(): OrchidDatabase {
+  return {
+    users: [
+      {
+        username: 'admin',
+        email: 'admin@gmail.com',
+        phone: '+880-01700000000',
+        role: UserRole.Admin,
+        securityQuestion: "Name of the hotel's flower?",
+        securityAnswerHash: '309136d925e3a39d',
+        passwordHash: '6db116ac16175921',
+        active: true,
+        loyaltyPoints: 0,
+        createdDate: '2026-11-27',
+      },
+      {
+        username: 'manager',
+        email: 'manager@gmail.com',
+        phone: '+880-01700000001',
+        role: UserRole.Manager,
+        securityQuestion: "Name of the hotel's flower?",
+        securityAnswerHash: '309136d925e3a39d',
+        passwordHash: '5247dda8790611e1',
+        active: true,
+        loyaltyPoints: 0,
+        createdDate: '2026-11-27',
+      },
+      {
+        username: 'receptionist',
+        email: 'reception@gmail.com',
+        phone: '+880-01700000002',
+        role: UserRole.Receptionist,
+        securityQuestion: "Name of the hotel's flower?",
+        securityAnswerHash: '309136d925e3a39d',
+        passwordHash: 'cb0a96fab6b3cacb',
+        active: true,
+        loyaltyPoints: 0,
+        createdDate: '2026-11-27',
+      },
+      {
+        username: 'Rafsan004',
+        email: 'rafsan004@gmail.com',
+        phone: '+880-01789875443',
+        role: UserRole.Guest,
+        securityQuestion: 'whats your fav teacher?',
+        securityAnswerHash: '3545c347f48a4815',
+        passwordHash: '70244e052dd7d2be',
+        active: true,
+        loyaltyPoints: 0,
+        createdDate: '2026-11-29',
+      },
+      {
+        username: 'kamal',
+        email: 'kamal@gmail.com',
+        phone: '+880-01876548323',
+        role: UserRole.Receptionist,
+        securityQuestion: 'What is your pet name?',
+        securityAnswerHash: 'd1c6b35c648c0a12',
+        passwordHash: '06d08ab7edcfa798',
+        active: true,
+        loyaltyPoints: 0,
+        createdDate: '2026-12-05',
+      },
+    ],
+    rooms: [
+      { number: 101, type: 'Single', price: 60, capacity: 1, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 102, type: 'Single', price: 60, capacity: 1, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 103, type: 'Double', price: 90, capacity: 2, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 104, type: 'Double', price: 90, capacity: 2, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 201, type: 'Deluxe', price: 130, capacity: 2, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 202, type: 'Deluxe', price: 130, capacity: 3, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 203, type: 'Double', price: 95, capacity: 2, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 301, type: 'Suite', price: 220, capacity: 4, status: RoomStatus.Available, guestUsername: 'NONE' },
+      { number: 302, type: 'Suite', price: 250, capacity: 4, status: RoomStatus.Available, guestUsername: 'NONE' },
+    ],
+    bookings: [],
+    orders: [],
+    feedbacks: [],
+    shifts: [],
+    notices: [
+      {
+        id: 'nt-csv-1',
+        author: 'admin',
+        date: '2026-11-27',
+        text: 'hello world!',
+      },
+    ],
+    auditLogs: [
+      { id: 'al-csv-1', loggedAt: '2026-11-27 19:19:41', username: 'system', action: 'Default accounts created' },
+      { id: 'al-csv-2', loggedAt: '2026-11-27 19:20:28', username: 'admin', action: 'Logged in' },
+      { id: 'al-csv-3', loggedAt: '2026-11-27 19:24:40', username: 'admin', action: 'Posted a notice' },
+      { id: 'al-csv-4', loggedAt: '2026-11-29 10:25:05', username: 'Rafsan004', action: 'Registered new guest account' },
+      { id: 'al-csv-5', loggedAt: '2026-11-29 10:25:29', username: 'Rafsan004', action: 'Logged in' },
+      { id: 'al-csv-6', loggedAt: '2026-11-29 10:25:44', username: 'Rafsan004', action: 'Logged out' },
+      { id: 'al-csv-7', loggedAt: '2026-11-29 10:28:30', username: 'receptionist', action: 'Failed login attempt' },
+      { id: 'al-csv-8', loggedAt: '2026-11-29 10:28:54', username: 'receptionist', action: 'Failed login attempt' },
+      { id: 'al-csv-9', loggedAt: '2026-11-29 10:32:42', username: 'receptionist', action: 'Failed login attempt' },
+      { id: 'al-csv-10', loggedAt: '2026-11-29 10:36:01', username: 'receptionist', action: 'Logged in' },
+      { id: 'al-csv-11', loggedAt: '2026-12-02 16:29:46', username: 'admin', action: 'Logged in' },
+      { id: 'al-csv-12', loggedAt: '2026-12-05 18:05:06', username: 'admin', action: 'Logged in' },
+      { id: 'al-csv-13', loggedAt: '2026-12-05 18:06:41', username: 'admin', action: 'Logged out' },
+      { id: 'al-csv-14', loggedAt: '2026-12-05 18:08:46', username: 'kamal', action: 'Submitted Receptionist registration (pending approval)' },
+      { id: 'al-csv-15', loggedAt: '2026-12-05 18:09:11', username: 'admin', action: 'Logged in' },
+      { id: 'al-csv-16', loggedAt: '2026-12-05 18:09:42', username: 'admin', action: "Approved Receptionist registration of 'kamal'" },
+      { id: 'al-csv-17', loggedAt: '2026-12-05 18:10:02', username: 'admin', action: 'Viewed data file information' },
+      { id: 'al-csv-18', loggedAt: '2026-12-05 18:12:14', username: 'admin', action: 'Logged out' },
+      { id: 'al-csv-19', loggedAt: '2026-12-05 18:12:36', username: 'kamal', action: 'Logged in' },
+      { id: 'al-csv-20', loggedAt: '2026-12-05 18:13:18', username: 'kamal', action: 'Logged out' },
+    ],
+    registrations: [],
+  };
+}
+
+/**
+ * Optional populated sample dataset (built on top of the user's real staff & guest accounts)
+ * so the presenter can showcase revenue charts, invoices, overdue alerts, shifts & reviews
+ * in one click during Q&A, then reset back to their real attached CSVs anytime.
+ */
+export function createSampleDemoDatabase(): OrchidDatabase {
+  const base = createInitialOrchidDatabase();
   const td = todayIso();
   const dMinus1 = addDays(td, -1);
   const dMinus2 = addDays(td, -2);
@@ -31,54 +155,9 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
 
   return {
     users: [
-      {
-        username: 'admin',
-        email: 'admin@gmail.com',
-        phone: '+880-01700000000',
-        role: UserRole.Admin,
-        securityQuestion: "Name of the hotel's flower?",
-        securityAnswerHash: hashText('orchid'),
-        passwordHash: hashText('Admin@123'),
-        active: true,
-        loyaltyPoints: 0,
-        createdDate: dMinus5,
-      },
-      {
-        username: 'manager',
-        email: 'manager@gmail.com',
-        phone: '+880-01700000001',
-        role: UserRole.Manager,
-        securityQuestion: "Name of the hotel's flower?",
-        securityAnswerHash: hashText('orchid'),
-        passwordHash: hashText('Manager@123'),
-        active: true,
-        loyaltyPoints: 0,
-        createdDate: dMinus5,
-      },
-      {
-        username: 'receptionist',
-        email: 'reception@gmail.com',
-        phone: '+880-01700000002',
-        role: UserRole.Receptionist,
-        securityQuestion: "Name of the hotel's flower?",
-        securityAnswerHash: hashText('orchid'),
-        passwordHash: hashText('Reception@123'),
-        active: true,
-        loyaltyPoints: 0,
-        createdDate: dMinus5,
-      },
-      {
-        username: 'rafi_rahman',
-        email: 'rafi.cse@diu.edu.bd',
-        phone: '+880-01712345678',
-        role: UserRole.Guest,
-        securityQuestion: 'Your favorite city?',
-        securityAnswerHash: hashText('dhaka'),
-        passwordHash: hashText('Guest@123'),
-        active: true,
-        loyaltyPoints: 540, // Gold (10% off)
-        createdDate: dMinus5,
-      },
+      ...base.users.map((u) =>
+        u.username === 'Rafsan004' ? { ...u, loyaltyPoints: 540 } : u
+      ),
       {
         username: 'nadia_islam',
         email: 'nadia.islam@gmail.com',
@@ -88,7 +167,7 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         securityAnswerHash: hashText('milo'),
         passwordHash: hashText('Guest@123'),
         active: true,
-        loyaltyPoints: 245, // Silver (5% off)
+        loyaltyPoints: 245,
         createdDate: dMinus4,
       },
       {
@@ -100,7 +179,7 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         securityAnswerHash: hashText('sylhet'),
         passwordHash: hashText('Guest@123'),
         active: true,
-        loyaltyPoints: 85, // Standard (0%)
+        loyaltyPoints: 85,
         createdDate: dMinus3,
       },
       {
@@ -116,7 +195,6 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         createdDate: dMinus2,
       },
     ],
-    // Exact 9 seed rooms from ensureDefaults() in Hotel_management_ce5c263f.c
     rooms: [
       { number: 101, type: 'Single', price: 60, capacity: 1, status: RoomStatus.Occupied, guestUsername: 'tanvir_hasan' },
       { number: 102, type: 'Single', price: 60, capacity: 1, status: RoomStatus.Available, guestUsername: 'NONE' },
@@ -125,21 +203,20 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
       { number: 201, type: 'Deluxe', price: 130, capacity: 2, status: RoomStatus.Occupied, guestUsername: 'nadia_islam' },
       { number: 202, type: 'Deluxe', price: 130, capacity: 3, status: RoomStatus.Maintenance, guestUsername: 'NONE' },
       { number: 203, type: 'Double', price: 95, capacity: 2, status: RoomStatus.Available, guestUsername: 'NONE' },
-      { number: 301, type: 'Suite', price: 220, capacity: 4, status: RoomStatus.Occupied, guestUsername: 'rafi_rahman' },
+      { number: 301, type: 'Suite', price: 220, capacity: 4, status: RoomStatus.Occupied, guestUsername: 'Rafsan004' },
       { number: 302, type: 'Suite', price: 250, capacity: 4, status: RoomStatus.Available, guestUsername: 'NONE' },
     ],
     bookings: [
-      // Completed stays (so reports & revenue charts have real VAT-inclusive history)
       {
         id: 1001,
         roomNumber: 302,
-        guest: 'rafi_rahman',
+        guest: 'Rafsan004',
         nights: 2,
         checkInDate: dMinus5,
         status: BookingStatus.CheckedOut,
         rate: 250,
-        serviceCharge: 65, // Spa 40 + Airport Pickup 25
-        totalBilled: 592.25, // (500 - 50 + 65) * 1.15
+        serviceCharge: 65,
+        totalBilled: 592.25,
         paymentMethod: 'Card',
         checkOutDate: dMinus3,
         discountApplied: 10,
@@ -152,8 +229,8 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         checkInDate: dMinus4,
         status: BookingStatus.CheckedOut,
         rate: 90,
-        serviceCharge: 23, // Breakfast 8 + Dinner 15
-        totalBilled: 223.1, // (180 - 9 + 23) * 1.15
+        serviceCharge: 23,
+        totalBilled: 223.1,
         paymentMethod: 'Mobile Banking',
         checkOutDate: dMinus2,
         discountApplied: 5,
@@ -166,25 +243,24 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         checkInDate: dMinus2,
         status: BookingStatus.CheckedOut,
         rate: 60,
-        serviceCharge: 13.5, // Lunch 12 + Mineral Water 1.5
-        totalBilled: 84.53, // (60 + 13.5) * 1.15
+        serviceCharge: 13.5,
+        totalBilled: 84.53,
         paymentMethod: 'Cash',
         checkOutDate: td,
         discountApplied: 0,
       },
-      // Active Checked-In stays
       {
         id: 1004,
         roomNumber: 301,
-        guest: 'rafi_rahman',
+        guest: 'Rafsan004',
         nights: 2,
-        checkInDate: dMinus2, // departs today!
+        checkInDate: dMinus2,
         status: BookingStatus.CheckedIn,
         rate: 220,
-        serviceCharge: 48, // Spa 40 + Breakfast 8
+        serviceCharge: 48,
         totalBilled: 0,
-        paymentMethod: '',
-        checkOutDate: '',
+        paymentMethod: 'NONE',
+        checkOutDate: 'NONE',
         discountApplied: 0,
       },
       {
@@ -195,10 +271,10 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         checkInDate: dMinus1,
         status: BookingStatus.CheckedIn,
         rate: 130,
-        serviceCharge: 20, // Laundry 5 + Dinner 15
+        serviceCharge: 20,
         totalBilled: 0,
-        paymentMethod: '',
-        checkOutDate: '',
+        paymentMethod: 'NONE',
+        checkOutDate: 'NONE',
         discountApplied: 0,
       },
       {
@@ -206,16 +282,15 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         roomNumber: 101,
         guest: 'tanvir_hasan',
         nights: 1,
-        checkInDate: dMinus2, // 1 day overdue so overdueStays() demo shines!
+        checkInDate: dMinus2,
         status: BookingStatus.CheckedIn,
         rate: 60,
-        serviceCharge: 8, // Breakfast 8
+        serviceCharge: 8,
         totalBilled: 0,
-        paymentMethod: '',
-        checkOutDate: '',
+        paymentMethod: 'NONE',
+        checkOutDate: 'NONE',
         discountApplied: 0,
       },
-      // Active Reservation (arriving today!)
       {
         id: 1007,
         roomNumber: 103,
@@ -226,8 +301,8 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
         rate: 90,
         serviceCharge: 0,
         totalBilled: 0,
-        paymentMethod: '',
-        checkOutDate: '',
+        paymentMethod: 'NONE',
+        checkOutDate: 'NONE',
         discountApplied: 0,
       },
     ],
@@ -247,7 +322,7 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
     feedbacks: [
       {
         id: 'fb-1',
-        username: 'rafi_rahman',
+        username: 'Rafsan004',
         rating: 5,
         comment: 'Smooth suite check-in and spotless spa facilities. Gold tier discount applied cleanly.',
         date: dMinus3,
@@ -268,38 +343,35 @@ export function createInitialOrchidDatabase(): OrchidDatabase {
       },
     ],
     shifts: [
-      { id: 'sh-1', staff: 'receptionist', date: td, shift: 'Morning (06:00-14:00)' },
-      { id: 'sh-2', staff: 'manager', date: td, shift: 'Evening (14:00-22:00)' },
-      { id: 'sh-3', staff: 'receptionist', date: dPlus1, shift: 'Evening (14:00-22:00)' },
-      { id: 'sh-4', staff: 'manager', date: dPlus1, shift: 'Morning (06:00-14:00)' },
+      { id: 'sh-1', staff: 'kamal', date: td, shift: 'Morning (06:00-14:00)' },
+      { id: 'sh-2', staff: 'receptionist', date: td, shift: 'Evening (14:00-22:00)' },
+      { id: 'sh-3', staff: 'manager', date: td, shift: 'Evening (14:00-22:00)' },
+      { id: 'sh-4', staff: 'kamal', date: dPlus1, shift: 'Night (22:00-06:00)' },
     ],
     notices: [
+      ...base.notices,
       {
-        id: 'nt-1',
+        id: 'nt-2',
         author: 'admin',
         date: dMinus1,
         text: 'Room 202 is under scheduled AC inspection. Do not assign until returned to service.',
       },
       {
-        id: 'nt-2',
+        id: 'nt-3',
         author: 'manager',
         date: td,
         text: 'Follow up with Room 101 regarding overdue checkout and remind guests of loyalty perks.',
       },
     ],
     auditLogs: [
-      { id: 'al-1', loggedAt: `${dMinus5} 08:00:01`, username: 'system', action: 'Default accounts created' },
-      { id: 'al-2', loggedAt: `${dMinus5} 09:12:14`, username: 'admin', action: 'Logged in' },
-      { id: 'al-3', loggedAt: `${dMinus5} 10:05:32`, username: 'rafi_rahman', action: 'Registered new guest account' },
-      { id: 'al-4', loggedAt: `${dMinus3} 11:20:09`, username: 'receptionist', action: 'Checked out booking 1001, total $592.25' },
-      { id: 'al-5', loggedAt: `${dMinus2} 10:44:51`, username: 'receptionist', action: 'Checked out booking 1002, total $223.10' },
-      { id: 'al-6', loggedAt: `${dMinus2} 14:18:05`, username: 'receptionist', action: 'Walk-in booking 1004 (room 301) for rafi_rahman' },
-      { id: 'al-7', loggedAt: `${dMinus1} 09:00:12`, username: 'manager', action: 'Logged in' },
-      { id: 'al-8', loggedAt: `${dMinus1} 09:15:40`, username: 'manager', action: 'Room 202 set to Maintenance' },
-      { id: 'al-9', loggedAt: `${dMinus1} 15:02:19`, username: 'receptionist', action: 'Checked in booking 1005' },
-      { id: 'al-10', loggedAt: `${td} 08:30:00`, username: 'receptionist', action: 'Logged in' },
-      { id: 'al-11', loggedAt: `${td} 09:42:11`, username: 'receptionist', action: 'Checked out booking 1003, total $84.53' },
-      { id: 'al-12', loggedAt: `${td} 10:11:04`, username: 'farhana_akbar', action: 'Reserved booking 1007 (room 103) for farhana_akbar' },
+      ...base.auditLogs,
+      { id: 'al-s1', loggedAt: `${dMinus3} 11:20:09`, username: 'kamal', action: 'Checked out booking #1001, total $592.25 (Card)' },
+      { id: 'al-s2', loggedAt: `${dMinus2} 10:44:51`, username: 'receptionist', action: 'Checked out booking #1002, total $223.10 (Mobile Banking)' },
+      { id: 'al-s3', loggedAt: `${dMinus2} 14:18:05`, username: 'kamal', action: 'Walk-in booking #1004 (Room 301, Rafsan004, 2n)' },
+      { id: 'al-s4', loggedAt: `${dMinus1} 09:15:40`, username: 'manager', action: 'Room 202 set to Maintenance' },
+      { id: 'al-s5', loggedAt: `${td} 09:42:11`, username: 'receptionist', action: 'Checked out booking #1003, total $84.53 (Cash)' },
+      { id: 'al-s6', loggedAt: `${td} 10:11:04`, username: 'farhana_akbar', action: 'Reserved booking #1007 (Room 103, farhana_akbar, 2n)' },
     ],
+    registrations: [],
   };
 }

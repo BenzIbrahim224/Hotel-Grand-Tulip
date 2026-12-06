@@ -37,9 +37,13 @@ import {
   UserRecord,
   UserRole,
 } from './types/orchid';
-import { createInitialOrchidDatabase, DEFAULT_PRESENTER } from './data/orchidSeed';
+import {
+  createInitialOrchidDatabase,
+  createSampleDemoDatabase,
+  DEFAULT_PRESENTER,
+} from './data/orchidSeed';
 import { parseCCode } from './utils/cCodeParser';
-import { CsvImportEntry } from './utils/csvEngine';
+import { CsvImportEntry, loadBundledCsvDatabase } from './utils/csvEngine';
 import {
   computeBill,
   discountForPoints,
@@ -62,8 +66,8 @@ import { OrchidConsoleView } from './components/orchid/OrchidConsoleView';
 import { OrchidCodeStudio } from './components/orchid/OrchidCodeStudio';
 import { OrchidSlidesView } from './components/orchid/OrchidSlidesView';
 
-const STORAGE_DB_KEY = 'orchid_db_v1';
-const STORAGE_BACKUP_KEY = 'orchid_backup_v1';
+const STORAGE_DB_KEY = 'orchid_db_v2';
+const STORAGE_BACKUP_KEY = 'orchid_backup_v2';
 const STORAGE_PRESENTER_KEY = 'orchid_presenter_v1';
 const STORAGE_USER_KEY = 'orchid_current_user_v1';
 
@@ -101,10 +105,13 @@ function loadInitialDb(): OrchidDatabase {
       Array.isArray(parsed.notices) &&
       Array.isArray(parsed.auditLogs)
     ) {
-      return parsed as OrchidDatabase;
+      return {
+        ...(parsed as OrchidDatabase),
+        registrations: Array.isArray(parsed.registrations) ? parsed.registrations : [],
+      };
     }
   } catch {
-    // Fallback to clean seed if storage is unavailable or corrupted
+    // Fallback to clean attached CSV mirror if storage is unavailable or corrupted
   }
   return createInitialOrchidDatabase();
 }
@@ -216,6 +223,24 @@ export default function App() {
           setSourceLoading(false);
         }
       });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load user's real attached CSV database on fresh session (no saved v2 edits yet)
+  useEffect(() => {
+    let hasSaved = false;
+    try {
+      hasSaved = Boolean(localStorage.getItem(STORAGE_DB_KEY));
+    } catch {
+      hasSaved = false;
+    }
+    if (hasSaved) return;
+    let active = true;
+    void loadBundledCsvDatabase(createInitialOrchidDatabase()).then((loaded) => {
+      if (active) setDb(loaded);
+    });
     return () => {
       active = false;
     };
@@ -861,7 +886,7 @@ export default function App() {
                 ...b,
                 status: BookingStatus.CheckedOut,
                 totalBilled: bill.total,
-                discountApplied: bill.discount,
+                discountApplied: bill.discountPct,
                 paymentMethod,
                 checkOutDate: checkoutDate,
               }
@@ -992,11 +1017,11 @@ export default function App() {
       ...prev,
       auditLogs: [
         ...prev.auditLogs,
-        makeLog(currentUser.username, 'Created data backup (8 CSV files)'),
+        makeLog(currentUser.username, 'Created data backup (9 CSV files)'),
       ],
     }));
-    notify('All 8 CSV files backed up to *.csv.bak.');
-    return 8;
+    notify('All 9 CSV files backed up to *.csv.bak.');
+    return 9;
   }, [currentUser.username, db, notify]);
 
   const handleRestoreBackup = useCallback((): boolean => {
@@ -1066,12 +1091,29 @@ export default function App() {
   );
 
   const handleResetDemoData = useCallback(() => {
-    setDb(createInitialOrchidDatabase());
+    const fallback = createInitialOrchidDatabase();
+    setDb(fallback);
     setBackup(null);
     setCurrentUsername('admin');
     setSelectedBookingId(null);
     setDraftBooking(null);
+    try {
+      localStorage.removeItem(STORAGE_DB_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    void loadBundledCsvDatabase(fallback).then((loaded) => {
+      setDb(loaded);
+    });
   }, []);
+
+  const handleLoadSampleDemo = useCallback(() => {
+    setBackup({ db: cloneDb(db), savedAt: nowTimestamp() });
+    setDb(createSampleDemoDatabase());
+    setSelectedBookingId(null);
+    setDraftBooking(null);
+    notify('Loaded sample bookings, invoices, orders & shifts. Your real CSVs are backed up in *.csv.bak.');
+  }, [db, notify]);
 
   const deskNav = useMemo(
     () => [
@@ -1164,7 +1206,7 @@ export default function App() {
               Grand Imperial Orchid
             </p>
             <p className="text-[11px] font-mono text-slate-500 truncate">
-              ANSI C · 8 CSV Tables
+              ANSI C · 9 CSV Tables
             </p>
           </div>
         </button>
@@ -1438,6 +1480,8 @@ export default function App() {
               onCreateBackup={handleCreateBackup}
               onRestoreBackup={handleRestoreBackup}
               onImportCsvPatch={handleImportCsvPatch}
+              onReloadAttachedCsv={handleResetDemoData}
+              onLoadSampleDemo={handleLoadSampleDemo}
               onNotify={notify}
             />
           )}
@@ -1451,6 +1495,7 @@ export default function App() {
               onNavigate={handleNavigate}
               onOpenAuth={() => setAuthOpen(true)}
               onResetDemoData={handleResetDemoData}
+              onLoadSampleDemo={handleLoadSampleDemo}
               onNotify={notify}
             />
           )}

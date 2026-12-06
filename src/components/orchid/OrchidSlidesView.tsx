@@ -31,6 +31,7 @@ import {
   ROOM_IMAGES,
   RoomStatus,
   SERVICE_MENU,
+  UserRole,
   VAT_RATE,
 } from '../../types/orchid';
 import { ParsedCAnalysis } from '../../utils/cCodeParser';
@@ -45,6 +46,7 @@ interface OrchidSlidesViewProps {
   onNavigate: (view: ActiveView) => void;
   onOpenAuth: () => void;
   onResetDemoData: () => void;
+  onLoadSampleDemo: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -79,6 +81,7 @@ const CSV_FILES = [
   'shifts.csv',
   'notices.csv',
   'audit_log.csv',
+  'registrations.csv',
 ];
 
 export function OrchidSlidesView({
@@ -89,6 +92,7 @@ export function OrchidSlidesView({
   onNavigate,
   onOpenAuth,
   onResetDemoData,
+  onLoadSampleDemo,
   onNotify,
 }: OrchidSlidesViewProps) {
   const [tab, setTab] = useState<'deck' | 'customize'>('deck');
@@ -217,7 +221,7 @@ export function OrchidSlidesView({
   const handleConfirmReset = () => {
     onResetDemoData();
     setConfirmReset(false);
-    onNotify('All 8 CSV tables restored to the initial demonstration seed.');
+    onNotify('Database reloaded from your original attached CSV files.');
   };
 
   return (
@@ -351,7 +355,7 @@ export function OrchidSlidesView({
                     </dl>
 
                     <p className="text-xs font-mono text-slate-500 border-t border-slate-100 pt-4">
-                      {analysis.totalLines || 1073} LOC · Pure ANSI C · Zero External Libraries · {profile.compilerInfo} · 8 CSV Tables
+                      {analysis.totalLines || 2377} LOC · Pure ANSI C · Zero External Libraries · {profile.compilerInfo} · 9 CSV Tables
                     </p>
                   </div>
 
@@ -435,7 +439,7 @@ export function OrchidSlidesView({
                     <div className="p-4">
                       <p className="text-xs text-slate-500">Source Lines</p>
                       <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">
-                        {analysis.totalLines || 1073}
+                        {analysis.totalLines || 2377}
                       </p>
                     </div>
                     <div className="p-4">
@@ -522,7 +526,9 @@ export function OrchidSlidesView({
                         role: 'Guest',
                         code: 'ROLE = 4',
                         count: 12,
-                        creds: 'rafi_rahman / Guest@123',
+                        creds:
+                          db.users.find((u) => u.role === UserRole.Guest)?.username ??
+                          'Self-register',
                         items: [
                           'Self-register with email & phone check',
                           'Browse available rooms & rates',
@@ -635,9 +641,9 @@ export function OrchidSlidesView({
                       <line x1="776" y1="115" x2="808" y2="115" stroke="#64748B" strokeWidth="2" />
                       <polygon points="808,110 818,115 808,120" fill="#64748B" />
 
-                      {/* Stage 5: 8 CSV + .bak */}
+                      {/* Stage 5: 9 CSV + .bak */}
                       <rect x="818" y="34" width="86" height="118" rx="6" fill="#0F172A" />
-                      <text x="861" y="72" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="700">8</text>
+                      <text x="861" y="72" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="700">9</text>
                       <text x="861" y="92" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontWeight="600">CSV Files</text>
                       <text x="861" y="112" textAnchor="middle" fill="#94A3B8" fontSize="9.5">RFC-4180</text>
                       <text x="861" y="126" textAnchor="middle" fill="#94A3B8" fontSize="9.5">Escaped</text>
@@ -648,7 +654,7 @@ export function OrchidSlidesView({
                     </svg>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {CSV_FILES.map((file) => {
                       const countMap: Record<string, number> = {
                         'users.csv': db.users.length,
@@ -659,11 +665,12 @@ export function OrchidSlidesView({
                         'shifts.csv': db.shifts.length,
                         'notices.csv': db.notices.length,
                         'audit_log.csv': db.auditLogs.length,
+                        'registrations.csv': (db.registrations ?? []).length,
                       };
                       return (
                         <div
                           key={file}
-                          className="rounded-lg border border-slate-200 px-3.5 py-2.5 flex items-center justify-between bg-white"
+                          className="rounded-lg border border-slate-200 px-3.5 py-2 flex items-center justify-between bg-white"
                         >
                           <span className="font-mono text-xs text-slate-800">{file}</span>
                           <span className="text-xs font-semibold text-teal-700 tabular-nums">
@@ -974,7 +981,7 @@ export function OrchidSlidesView({
                       },
                       {
                         step: '06',
-                        title: 'Your hotel.c & 8 CSV Files',
+                        title: 'Your hotel.c & 9 CSV Files',
                         desc: 'Show full C source, struct sizeof layout, FNV-1a tester & .bak backup.',
                         icon: Code2,
                         action: () => onNavigate('code'),
@@ -1239,25 +1246,38 @@ export function OrchidSlidesView({
           <div className="lg:col-span-4 space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
               <h3 className="text-sm font-semibold text-slate-900">
-                Reset Demo Database
+                Database Presets
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Before your presentation begins, reset all 8 CSV tables back to the clean initial dataset (9 seeded rooms, 3 default staff accounts, 4 sample guests, active bookings, overdue alert &amp; audit trail).
+                The app loads your real attached CSV files by default (5 accounts incl. <span className="font-mono">Rafsan004</span> &amp; <span className="font-mono">kamal</span>, 9 rooms, notice &amp; 20 audit logs). You can also populate sample bookings to demonstrate reports, then reset back anytime.
               </p>
 
-              {!confirmReset ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setConfirmReset(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={onLoadSampleDemo}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50/70 px-3.5 py-2 text-xs font-medium text-teal-800 hover:bg-teal-100/70 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset Demo Data
+                  <Database className="h-3.5 w-3.5" />
+                  Load Sample Bookings
                 </button>
-              ) : (
+
+                {!confirmReset && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset to Attached CSVs
+                  </button>
+                )}
+              </div>
+
+              {confirmReset && (
                 <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 space-y-2.5">
                   <p className="text-xs font-medium text-rose-900">
-                    Restore all 8 CSV tables to initial seed?
+                    Reload your original attached CSV files?
                   </p>
                   <div className="flex items-center gap-2">
                     <button
@@ -1265,7 +1285,7 @@ export function OrchidSlidesView({
                       onClick={handleConfirmReset}
                       className="rounded-md bg-rose-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-800 whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Confirm Reset
+                      Confirm Reload
                     </button>
                     <button
                       type="button"

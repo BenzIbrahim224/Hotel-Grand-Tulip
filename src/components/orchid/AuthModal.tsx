@@ -362,17 +362,15 @@ export function AuthModal({
                     Switch between all 4 RBAC roles during your presentation, or test default passwords above.
                   </p>
                 </div>
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
-                  {users.slice(0, 6).map((u) => {
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden max-h-60 overflow-y-auto">
+                  {users.map((u) => {
                     const isCurrent = u.username === currentUser.username;
-                    const hint =
-                      u.username === 'admin'
-                        ? 'Admin@123'
-                        : u.username === 'manager'
-                          ? 'Manager@123'
-                          : u.username === 'receptionist'
-                            ? 'Reception@123'
-                            : 'Guest@123';
+                    const knownPass = [
+                      'Admin@123',
+                      'Manager@123',
+                      'Reception@123',
+                      'Guest@123',
+                    ].find((candidate) => hashText(candidate) === u.passwordHash);
                     return (
                       <div
                         key={u.username}
@@ -389,15 +387,18 @@ export function AuthModal({
                               ({u.loyaltyPoints} pts · {tierShort(u.loyaltyPoints)})
                             </span>
                           )}
-                          <p className="text-[11px] text-slate-400 font-mono">
-                            pass: {hint} · {u.active ? 'Active' : 'Disabled'}
+                          <p className="text-[11px] text-slate-400 font-mono truncate">
+                            {knownPass
+                              ? `pass: ${knownPass}`
+                              : `hash: ${u.passwordHash.slice(0, 10)}…`}{' '}
+                            · {u.active ? 'Active' : 'Disabled'}
                           </p>
                         </div>
                         <button
                           type="button"
                           disabled={isCurrent || !u.active}
                           onClick={() => quickSwitch(u.username)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+                          className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                             isCurrent
                               ? 'text-teal-700 bg-teal-50 cursor-default'
                               : 'text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-40'

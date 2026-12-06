@@ -1,5 +1,6 @@
 import {
   AuditLogRecord,
+  BUNDLED_CSV_URLS,
   BookingRecord,
   BookingStatus,
   FeedbackRecord,
@@ -7,6 +8,7 @@ import {
   OrchidDatabase,
   OrchidRoomType,
   OrderRecord,
+  RegistrationRecord,
   RoomRecord,
   RoomStatus,
   ShiftRecord,
@@ -23,7 +25,8 @@ export type CsvFileKey =
   | 'feedback.csv'
   | 'shifts.csv'
   | 'notices.csv'
-  | 'audit_log.csv';
+  | 'audit_log.csv'
+  | 'registrations.csv';
 
 export const ALL_CSV_FILE_KEYS: CsvFileKey[] = [
   'users.csv',
@@ -34,6 +37,7 @@ export const ALL_CSV_FILE_KEYS: CsvFileKey[] = [
   'shifts.csv',
   'notices.csv',
   'audit_log.csv',
+  'registrations.csv',
 ];
 
 export interface CsvTableSnapshot {
@@ -184,6 +188,25 @@ export function serializeDatabaseToCsvFiles(db: OrchidDatabase): CsvTableSnapsho
     ),
   ];
 
+  const regList = db.registrations ?? [];
+  const registrationLines = [
+    'username,email,phone,requested_role,security_question,security_answer_hash,password_hash,request_date,status,reviewed_by',
+    ...regList.map((r) =>
+      [
+        csvEscape(r.username),
+        csvEscape(r.email),
+        csvEscape(r.phone),
+        csvEscape(roleName(r.requestedRole)),
+        csvEscape(r.securityQuestion),
+        csvEscape(r.securityAnswerHash),
+        csvEscape(r.passwordHash),
+        csvEscape(r.requestDate),
+        csvEscape(r.status),
+        csvEscape(r.reviewedBy),
+      ].join(',')
+    ),
+  ];
+
   return [
     make('users.csv', 'USER_FILE', 'User', db.users.length, usersLines, 'Accounts, roles, salted FNV-1a password & security hashes, loyalty points'),
     make('rooms.csv', 'ROOM_FILE', 'Room', db.rooms.length, roomsLines, 'Room inventory, category, nightly price, capacity, status, occupant'),
@@ -193,6 +216,7 @@ export function serializeDatabaseToCsvFiles(db: OrchidDatabase): CsvTableSnapsho
     make('shifts.csv', 'SHIFT_FILE', 'Shift', db.shifts.length, shiftsLines, 'Staff Morning, Evening, and Night shift schedules'),
     make('notices.csv', 'NOTICE_FILE', 'Notice', db.notices.length, noticesLines, 'Internal staff notice board shown automatically on login'),
     make('audit_log.csv', 'LOG_FILE', 'CSV append', db.auditLogs.length, logLines, 'Append-only timestamped security and operation audit trail'),
+    make('registrations.csv', 'REG_FILE', 'Registration', regList.length, registrationLines, 'Staff registration approval queue (pending, approved, rejected)'),
   ];
 }
 
@@ -315,6 +339,7 @@ export function detectCsvFileKey(fileName: string, headerRow?: string[]): CsvFil
     const h = headerRow.map((c) => c.trim().toLowerCase());
     const joined = h.join(',');
     if (joined.startsWith('username,email,phone,role')) return 'users.csv';
+    if (joined.startsWith('username,email,phone,requested_role')) return 'registrations.csv';
     if (joined.startsWith('room_number,type,price')) return 'rooms.csv';
     if (joined.startsWith('booking_id,room_number,guest')) return 'bookings.csv';
     if (joined.startsWith('booking_id,item,quantity')) return 'orders.csv';
@@ -332,6 +357,7 @@ function looksLikeHeader(key: CsvFileKey, row: string[]): boolean {
   const second = (row[1] ?? '').trim().toLowerCase();
   switch (key) {
     case 'users.csv':
+    case 'registrations.csv':
       return first === 'username' && second === 'email';
     case 'rooms.csv':
       return first === 'room_number' || first === 'room';
@@ -550,9 +576,75 @@ export function importCsvFiles(
         imported.push({ sourceName: file.name, target, rows: auditLogs.length, skipped });
         break;
       }
+
+      case 'registrations.csv': {
+        const registrations: RegistrationRecord[] = [];
+        dataRows.forEach((f, idx) => {
+          if (f.length < 10 || !f[0].trim()) {
+            skipped++;
+            return;
+          }
+          registrations.push({
+            id: `reg-imp-${stamp}-${idx}`,
+            username: f[0].trim(),
+            email: f[1].trim(),
+            phone: f[2].trim(),
+            requestedRole: parseRoleValue(f[3]),
+            securityQuestion: f[4].trim(),
+            securityAnswerHash: f[5].trim(),
+            passwordHash: f[6].trim(),
+            requestDate: f[7].trim(),
+            status: f[8].trim() || 'Pending',
+            reviewedBy: f[9].trim(),
+          });
+        });
+        patch.registrations = registrations;
+        imported.push({
+          sourceName: file.name,
+          target,
+          rows: registrations.length,
+          skipped,
+        });
+        break;
+      }
     }
   }
 
   return { patch, imported, ignored };
+}
+
+/** Fetches and parses all 8 user-attached CSV files directly from /assets/aistudio/*.csv. */
+export async function loadBundledCsvDatabase(
+  fallback: OrchidDatabase
+): Promise<OrchidDatabase> {
+  const entries = Object.entries(BUNDLED_CSV_URLS) as [CsvFileKey, string][];
+  const fetched = await Promise.all(
+    entries.map(async ([key, url]) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const content = await res.text();
+        return { name: key, content };
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  const valid = fetched.filter((x): x is { name: CsvFileKey; content: string } => x !== null);
+  if (valid.length === 0) return fallback;
+
+  const { patch } = importCsvFiles(valid);
+  return {
+    users: patch.users && patch.users.length > 0 ? patch.users : fallback.users,
+    rooms: patch.rooms ?? fallback.rooms,
+    bookings: patch.bookings ?? [],
+    orders: patch.orders ?? [],
+    feedbacks: [],
+    shifts: patch.shifts ?? [],
+    notices: patch.notices ?? [],
+    auditLogs: patch.auditLogs ?? fallback.auditLogs,
+    registrations: patch.registrations ?? [],
+  };
 }
 

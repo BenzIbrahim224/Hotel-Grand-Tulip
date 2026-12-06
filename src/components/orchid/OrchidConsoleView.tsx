@@ -84,7 +84,7 @@ function mainMenuLines(): TLine[] {
     ln('1. Login (Admin / Manager / Receptionist / Guest)'),
     ln('2. Browse Available Rooms & Rates'),
     ln('3. Room Status Board [A/R/O/M]'),
-    ln('4. Inspect 8 CSV Data Files'),
+    ln('4. Inspect 9 CSV Data Files'),
     ln('5. Enter Current Active Dashboard Directly'),
     ln(''),
   ];
@@ -100,7 +100,7 @@ function roleMenuLines(role: UserRole, user: string): TLine[] {
       ln(' 2. View All Rooms              7. System Statistics'),
       ln(' 3. View All Bookings           8. View Audit Logs'),
       ln(' 4. Hotel Report                9. Search Audit Logs'),
-      ln(' 5. Data Files (8 CSVs)        10. Post Notice'),
+      ln(' 5. Data Files (9 CSVs)        10. Post Notice'),
       ln('11. Create .csv.bak Backup      0. Logout to Main Menu'),
       ln(''),
     ];
@@ -577,7 +577,7 @@ export function OrchidConsoleView({
             printBoard();
             break;
           case '3': {
-            const g = db.users.find((u) => u.role === UserRole.Guest && u.active)?.username ?? 'rafi_rahman';
+            const g = db.users.find((u) => u.role === UserRole.Guest && u.active)?.username ?? 'Rafsan004';
             setLastFn(`makeBooking("${g}", true, me)`);
             push(ln(`Using active guest: ${g}`, 'muted'));
             printRooms(true, false);
@@ -854,7 +854,7 @@ export function OrchidConsoleView({
           { c: '2', label: '2. View All Rooms' },
           { c: '6', label: '6. Room Status Board' },
           { c: '4', label: '4. Hotel Report' },
-          { c: '5', label: '5. Data Files (8 CSVs)' },
+          { c: '5', label: '5. Data Files (9 CSVs)' },
           { c: '7', label: '7. System Statistics' },
           { c: '8', label: '8. View Audit Logs' },
           { c: '11', label: '11. Create .csv.bak Backup' },
